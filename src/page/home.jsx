@@ -1,24 +1,30 @@
 
 import { useEffect, useState } from "react";
-
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBars } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../storage/auth";
 import Suggestion from "../component/sugestion";
 import { useNavigate } from "react-router-dom";
+
 function Home() {
   const navigate = useNavigate();
+
   const [posts, setPosts] = useState([]);
   const [Likes, setLikes] = useState([]);
+//  const [setOwner,setsetOwner]=useState([]);
+  const [openMenu, setOpenMenu] = useState(null);
+
   const { token, setToken } = useAuth();
   const backend = import.meta.env.VITE_production;
-  
+
+  // Fetch posts and authenticate user
   const authentication = async () => {
     if (!token) {
       console.log("No token found in localStorage");
       return;
     }
-    
+
     try {
-      console.log(backend)
       const response = await fetch(`${backend}/`, {
         method: "GET",
         headers: {
@@ -28,107 +34,183 @@ function Home() {
       });
 
       const data = await response.json();
-      console.log("hhh", data);
 
-      setPosts(data.posts);
-
-      if (response.status === 401 || data.success == false) {
+      if (response.status === 401 || data.success === false) {
         localStorage.removeItem("token");
         navigate("/login");
+        return;
       }
+      //setOwner(data.owner || []);
+      setPosts(data.posts || []);
     } catch (err) {
       console.log(err);
     }
   };
 
-  useEffect(() => {
-    if (token) {
-        authentication();
-    } else {
-        setPosts([]);
-        navigate("/login");
-    }
-}, [token]);
-
-  const handleLike = async (postId) => {
   
-
+  // Like or unlike a post
+  const handleLike = async (postId) => {
     try {
-      const response = await fetch(
-        `${backend}/feed/${postId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      await authentication();
-      const data = await response.json();
-
-      if (!response.ok) {
+      const response = await fetch(`${backend}/feed/${postId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
       
+      const data = await response.json();
+      
+      if (!response.ok) {
         console.log(data.message);
+        return;
+      }
+      
+      await authentication();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  
+  
+  // Placeholder for delete functionality
+  const handledelete = async (postId) => {
+    try {
+      const response = await fetch(`${backend}/delete/${postId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+  
+      const data = await response.json();
+  
+      if (response.ok) {
+        alert("Post deleted successfully");
+  
+        setPosts((prevPosts) =>
+          prevPosts.filter((post) => post._id !== postId)
+        );
+  
+        setOpenMenu(null);
+      } else {
+        alert(data.message || "Failed to delete post");
       }
     } catch (error) {
       console.error(error);
     }
-
   };
 
-  return (
-    <>
-      <div className="min-h-screen bg-gray-100 flex justify-center px-8 py-6">
-        {/* Feed */}
-        <div className="w-full max-w-2xl">
-          {posts.map((post) => (
-            <div
-              key={post._id}
-              className="bg-white rounded-2xl shadow-md mb-8 overflow-hidden border border-gray-200"
-            >
-              <div className="p-4">
-               <section className="flex justify-between"><h2 className="text-gray-900 font-bold text-lg">
-                  {post.postuser}
-                </h2>
-<p className="text-3xl">=</p></section>
-                <p className="text-gray-600 mt-2">{post.postcaption}</p>
-              </div>
+useEffect(() => {
+  if (token) {
+    authentication();
+  } else {
+    setPosts([]);
+    navigate("/login");
+  }
+}, [token]);
 
+// Toggle post dropdown menu
+const toggleMenu = (postId) => {
+  setOpenMenu((current) =>
+    current === postId ? null : postId
+  );
+};
+
+return (
+  <div className="min-h-screen text-white">
+      {/* Feed */}
+      <div className="ml-44 flex-1 flex justify-center">
+        <div className="w-full max-w-5xl">
+          {posts.map((post) => (
+            <div key={post._id} className="mb-4">
+              {/* Post Header */}
+              <section className="flex items-center gap-3 p-3 min-h-20">
+                {/* Left Profile Picture */}
+                <div className="shrink-0">
+                  <img
+                    src={post.profilePic}
+                    alt="Profile"
+                    className="h-13 w-13 rounded-full object-cover"
+                  />
+                </div>
+
+                {/* Username and Caption */}
+                <div className="flex flex-col flex-1 min-w-0 gap-1">
+                  <div className="rounded-md px-3 py-1 font-semibold">
+                    {post.postuser}
+                  </div>
+
+                  <div className="text-white rounded-md px-3 py-2 break-words">
+                    {post.postcaption}
+                  </div>
+                </div>
+
+                {/* Hamburger Dropdown */}
+                <div className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleMenu(post._id)}
+                    aria-label="Post options"
+                    aria-expanded={openMenu === post._id}
+                    className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-800 cursor-pointer"
+                  >
+                    <FontAwesomeIcon icon={faBars} />
+                  </button>
+
+                  {openMenu === post._id && (
+                    <div className="absolute right-0 top-full z-50 mt-1 w-[200px] overflow-hidden rounded-lg border border-gray-700 bg-gray-800 shadow-xl">
+                      <button
+                        type="button"
+                        onClick={() => setOpenMenu(null)}
+                        className="block w-full px-4 py-2 text-left hover:bg-gray-700"
+                      >
+                        Close Menu
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handledelete(post._id)}
+                        className="block w-full px-4 py-2 text-left text-red-400 hover:bg-gray-700"
+                      >
+                        Delete Post
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              {/* Post Image */}
               <img
                 src={post.posturl}
-                alt=""
-                className="w-full h-[500px] object-cover"
+                alt="Post"
+                className="w-full max-h-[600px] object-cover"
               />
 
-              <div className="flex justify-around items-center p-4 border-t border-gray-200">
-              
-                  <button
-                    onClick={() => handleLike(post._id)}
-                    className="cursor-pointer text-gray-700 hover:text-blue-600 font-medium"
-                  >
-                    🤍 {post.postlike} Like
-                  </button>
-             
+              {/* Post Actions */}
+              <div className="flex justify-around items-center h-15">
+                <button
+                  type="button"
+                  onClick={() => handleLike(post._id)}
+                  className="hover:text-blue-400"
+                >
+                  🤍 {post.postlike} Like
+                </button>
 
-                <button className="text-gray-700 hover:text-green-600 font-medium">
+                <button type="button" className="hover:text-blue-400">
                   💬 Comment
                 </button>
 
-                <button className="text-gray-700 hover:text-purple-600 font-medium">
+                <button type="button" className="hover:text-blue-400">
                   📤 Share
                 </button>
               </div>
+
+              <hr className="border-gray-700" />
             </div>
           ))}
         </div>
-
-        {/* Suggestion Box */}
-        <div className="hidden md:block fixed top-18 right-8 w-80 bg-white rounded-2xl shadow-lg border border-gray-200 p-5">
-  <Suggestion />
-</div>
       </div>
-    </>
+    </div>
   );
 }
 

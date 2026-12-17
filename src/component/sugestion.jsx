@@ -54,7 +54,7 @@ handlesug();
   {suggestion.map((user) => (
     <div
       key={user._id}
-      className="flex items-center justify-between p-3 rounded-xl hover:bg-blue-50 transition-all duration-200 cursor-pointer"
+      className="flex items-center justify-between p-3 w-70 rounded-xl hover:bg-blue-50 transition-all duration-200 cursor-pointer"
     >
       <div className="flex items-center gap-4">
         <img
@@ -64,12 +64,12 @@ handlesug();
           className="w-12 h-12 rounded-full object-cover border-2 border-gray-200"
         />
 
-        <p className="h-15 flex items-center text-gray-800 font-medium text-sm">
+        <p className="h-15 flex items-center text-white font-medium text-sm">
           {user.username}
         </p>
       </div>
 
-      <button className="px-4 py-1 text-black text-sm font-medium rounded-full hover:bg-blue-600 transition">
+      <button className="px-4 py-1 text-white text-sm font-medium rounded-full hover:bg-blue-600 transition">
         Follow
       </button>
     </div>

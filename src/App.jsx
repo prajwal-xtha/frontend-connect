@@ -10,29 +10,42 @@ import Test from "./page/test";
 import Post from "./page/post";
 import ProtectedRoute from "./page/protected";
 import Profile from "./component/profile";
-
-
+import Main from "./page/main";
 function App() {
   return (
     <>
-    <Navbar /> 
-       <Routes>
+      <Routes>
+        <Route path="/" element={<Main />}/>
         <Route path="/profile" element={<Profile />} />
-        <Route path="/sug" element={<Suggestion/>} />
-        <Route path="/" element={<ProtectedRoute>
-            <Home />
-          </ProtectedRoute>} />
+        <Route path="/sug" element={<Suggestion />} />
+        <Route
+          path="/home"
+          element={
+            <ProtectedRoute>
+              <Home />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/test" element={<Test />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/post" element={<ProtectedRoute>
-            <Post />
-          </ProtectedRoute>} />
+        <Route
+          path="/post"
+          element={
+            <ProtectedRoute>
+              <Post />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/register" element={<Register />} />
-<Route path='/test' element={<ProtectedRoute>
-            <Test />
-          </ProtectedRoute>}/>
-
-      </Routes>  
+        <Route
+          path="/test"
+          element={
+            <ProtectedRoute>
+              <Test />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
     </>
   );
 }

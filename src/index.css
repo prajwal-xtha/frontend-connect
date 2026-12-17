@@ -1,5 +1,12 @@
 *{
-  /* background-color: rgb(44, 43, 43); */
-  color: rgb(93, 115, 255);
+  background-color: #0c0423;
+ 
+  color: white;
+  /* color: black; */
+  
+}
+div{
+  margin: 0;
+  padding: 0;
 }
 @import "tailwindcss";
